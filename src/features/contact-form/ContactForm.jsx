@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useModalStore } from '../../app/stores/useModalStore';
 
 const inputClass = (hasError) =>
   [
@@ -15,13 +16,16 @@ function ContactForm() {
   const [nameError, setNameError] = useState(false);
   const [emailError, setEmailError] = useState(false);
 
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
 
-  const handleSubmit = (e) => {
+  const closeModal = useModalStore((state) => state.closeModal);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitError(null);
 
     let isValid = true;
-
     setNameError(false);
     setEmailError(false);
 
@@ -29,26 +33,39 @@ function ContactForm() {
       setNameError(true);
       isValid = false;
     }
-
     if (email.indexOf('@') === -1 || email.indexOf('.') === -1) {
       setEmailError(true);
       isValid = false;
     }
 
-    if (isValid) {
-      console.log('Отправлено:', { name, email, message });
+    if (!isValid) return;
 
-      setIsSubmitted(true);
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('https://jsonplaceholder.typicode.com/posts', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ name, email, message }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Ошибка сервера. Попробуйте позже.');
+      }
+
+      setName('');
+      setEmail('');
+      setMessage('');
+      closeModal();
+      
+    } catch (err) {
+      setSubmitError(err.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
-
-  if (isSubmitted) {
-    return (
-      <p className="py-5 text-center text-base text-[#2a8a2a]">
-        Твоя заявка принята, бедный тестировщик
-      </p>
-    );
-  }
 
   return (
     <form onSubmit={handleSubmit}>
@@ -63,6 +80,7 @@ function ContactForm() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           className={inputClass(nameError)}
+          disabled={isSubmitting}
         />
         <div className={`mt-1 text-xs text-red-600 ${nameError ? 'block' : 'hidden'}`}>
           Введи имя, бака тестировщик
@@ -80,6 +98,7 @@ function ContactForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className={inputClass(emailError)}
+          disabled={isSubmitting}
         />
         <div className={`mt-1 text-xs text-red-600 ${emailError ? 'block' : 'hidden'}`}>
           Введи нормальный email, бака тестировщик
@@ -97,14 +116,20 @@ function ContactForm() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           className={`${inputClass(false)} resize-none`}
+          disabled={isSubmitting}
         />
       </div>
 
+      {submitError && (
+        <p className="mb-3 text-sm text-red-600">{submitError}</p>
+      )}
+
       <button
         type="submit"
-        className="w-full cursor-pointer rounded-[20px] bg-brand px-5 py-3 text-base text-white"
+        disabled={isSubmitting}
+        className="w-full cursor-pointer rounded-[20px] bg-brand px-5 py-3 text-base text-white disabled:cursor-not-allowed disabled:opacity-50"
       >
-        Отправить
+        {isSubmitting ? 'Отправка...' : 'Отправить'}
       </button>
     </form>
   );

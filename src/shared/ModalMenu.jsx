@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import ContactForm from './ContactForm';
+import ContactForm from '../features/contact-form/ContactForm';
 
 function ModalMenu({ isOpen, onClose }) {
   useEffect(() => {
@@ -25,7 +25,7 @@ function ModalMenu({ isOpen, onClose }) {
   ].join(' ');
 
   const modalClass = [
-    'relative m-auto w-full min-w-[280px] max-w-[420px] rounded-xl bg-white',
+    'relative m-auto w-full min-w-[280px] max-w-[420px] rounded-[30px] bg-white',
     'px-4 py-5 transition-transform duration-300 sm:px-5 sm:py-6',
     isOpen ? 'translate-y-0' : 'translate-y-5',
   ].join(' ');
@@ -39,10 +39,10 @@ function ModalMenu({ isOpen, onClose }) {
     >
       <div className={modalClass}>
         <button
-          className="absolute right-4 top-3 cursor-pointer text-sm leading-none text-[#888] hover:text-[#111]"
+          className="absolute right-6 top-6 cursor-pointer text-[22px] leading-none text-[#888] hover:text-[#111]"
           onClick={onClose}
         >
-          крестек
+          &times;
         </button>
         <h2 className="mb-4 text-lg text-[#111] sm:mb-5 sm:text-[22px]">
           Оставь заявку, бака

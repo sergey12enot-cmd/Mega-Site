@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply bg-[#d4d6da] pt-[70px] text-[#111];
+    @apply bg-[#d4d6da] pt-[70px] text-[#333];
     font-family: Arial, Helvetica, sans-serif;
   }
 }

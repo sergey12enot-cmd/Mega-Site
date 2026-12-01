@@ -1,10 +1,19 @@
 import React, { useState, useEffect } from 'react';
+import { useModalStore } from '../../app/stores/useModalStore';
+import MobileMenu from './mobile-menu';
 
-const NAV_ITEMS = ['О нас', 'Услуги', 'Кейсы', 'Контакты'];
+const NAV_ITEMS = [
+  { label: 'О нас', page: 'about' },
+  { label: 'Товары', page: 'products' },
+  { label: 'Кейсы', page: 'cases' },
+  { label: 'Контакты', page: 'contacts' },
+];
 
-function Header({ onOpenModal }) {
+function Header({ onNavigate }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const openModal = useModalStore((state) => state.openModal);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
@@ -30,20 +39,31 @@ function Header({ onOpenModal }) {
     isScrolled || isMenuOpen ? 'bg-black text-white' : 'bg-white text-black',
   ].join(' ');
 
+  const handleNavClick = (page) => {
+    onNavigate(page);
+    setIsMenuOpen(false);
+    window.scrollTo(0, 0);
+  };
+
   return (
     <>
       <header className={headerClass}>
         <button
           className="cursor-pointer text-[17px] font-bold md:text-xl"
-          onClick={() => window.scrollTo(0, 0)}
+          onClick={() => handleNavClick('home')}
         >
           Мега сайт
         </button>
 
         <ul className="hidden list-none gap-[25px] md:flex">
           {NAV_ITEMS.map((item) => (
-            <li key={item}>
-              <button className="cursor-pointer text-[15px]">{item}</button>
+            <li key={item.page}>
+              <button
+                className="cursor-pointer text-[15px] hover:opacity-70 transition-opacity"
+                onClick={() => handleNavClick(item.page)}
+              >
+                {item.label}
+              </button>
             </li>
           ))}
         </ul>
@@ -51,7 +71,7 @@ function Header({ onOpenModal }) {
         <div className="flex items-center gap-2.5">
           <button
             className="cursor-pointer rounded-[20px] bg-brand px-2.5 py-1.5 text-xs text-white sm:px-3.5 sm:py-2 sm:text-[13px] md:px-5 md:py-2.5 md:text-[15px]"
-            onClick={onOpenModal}
+            onClick={openModal}
           >
             Связаться
           </button>
@@ -66,21 +86,7 @@ function Header({ onOpenModal }) {
         </div>
       </header>
 
-      <div
-        className={`${
-          isMenuOpen ? 'block' : 'hidden'
-        } fixed inset-x-0 top-[70px] z-[999] bg-black p-5 md:hidden`}
-      >
-        {NAV_ITEMS.map((item) => (
-          <button
-            key={item}
-            className="block w-full cursor-pointer py-2.5 text-left text-lg text-white"
-            onClick={() => setIsMenuOpen(false)}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
+      <MobileMenu isOpen={isMenuOpen} onNavigate={handleNavClick} />
     </>
   );
 }
